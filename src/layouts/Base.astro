@@ -84,17 +84,16 @@ const jsonLd = article && {
   <body>
     <slot />
     <footer class="site-footer">
-      <p class="visitors" hidden>Last 30 days → <span class="n"></span> visitors</p>
+      <p class="visitors" hidden><span class="n"></span> visitors</p>
       <p class="copy">© {new Date().getFullYear()} <span data-edit="site:/name" data-edit-kind="plain">{site.name}</span></p>
     </footer>
     <script is:inline define:vars={{ GC }}>
-      // "Last 30 days → N visitors": GoatCounter's public counter (needs "Allow adding visitor
+      // "N visitors" (all time): GoatCounter's public counter (needs "Allow adding visitor
       // counts on your website" in its settings). Hidden only if the request fails.
       (function () {
         var el = document.querySelector('.site-footer .visitors');
         if (!el || !('fetch' in window)) return;
-        var start = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-        fetch(GC + '/counter/TOTAL.json?start=' + start, { mode: 'cors' })
+        fetch(GC + '/counter/TOTAL.json', { mode: 'cors' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             if (!d) return;
