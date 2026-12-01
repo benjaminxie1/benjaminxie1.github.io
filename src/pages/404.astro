@@ -1,13 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import Crumb from '../components/Crumb.astro';
 ---
 
 <Base title="Not found">
-  <main class="narrow">
-    <h1>404</h1>
-    <pre class="muted" style="background:none;padding:0">{`   ~  ~    the koi ate this page
- ><>    ~        ~
-      ~      <><`}</pre>
-    <p><a href="/">back to the pond</a></p>
+  <main>
+    <Crumb />
+    <h1>Not found</h1>
+    <div class="block"><p class="muted">There's nothing at this address. <a href="/">Back to the start.</a></p></div>
   </main>
 </Base>

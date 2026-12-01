@@ -1,12 +1,9 @@
 ---
 import '../styles/global.css';
-import { site, nav } from '../data/site';
-import { newItemFor, type NavItem } from '../content/site/schema';
+import { site } from '../data/site';
 
 interface Props {
   title?: string;
-  /** Fit the page to one screen with no scrolling (desktop). */
-  fit?: boolean;
   description?: string;
   /** Keep this page out of search engines (draft previews). */
   noindex?: boolean;
@@ -15,7 +12,7 @@ interface Props {
   /** Marks the page as a blog post: og:type article, dates, tags and BlogPosting JSON-LD. */
   article?: { published: Date; modified?: Date; tags?: string[]; minutes?: number };
 }
-const { title, description = site.description, fit = false, noindex = false, image, article } = Astro.props;
+const { title, description = site.description, noindex = false, image, article } = Astro.props;
 const pageTitle = title ? `${title} · ${site.short}` : site.short;
 const absolute = (u: string) => {
   try { return new URL(u, Astro.site).href; } catch { return null; }
@@ -42,9 +39,6 @@ const jsonLd = article && {
   ...(article.minutes ? { timeRequired: `PT${article.minutes}M` } : {}),
   inLanguage: 'en',
 };
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
-const newNav = newItemFor('site', '/nav') as NavItem;
 ---
 
 <!doctype html>
@@ -83,29 +77,7 @@ const newNav = newItemFor('site', '/nav') as NavItem;
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title="Ben Xie · Blog" href="/rss.xml" />
   </head>
-  <body class={fit ? 'fit' : undefined}>
-    <header class="site-header">
-      <a class={path === '/' ? 'wordmark hand' : 'wordmark'} href="/" data-edit="site:/short" data-edit-kind="plain">{site.short}</a>
-      {(() => {
-        // one nav link; also rendered from the schema's newItem into the editor's <template>
-        const Nav = (n: NavItem, i: number | string, current = false) => (
-          <a
-            href={n.href}
-            aria-current={current ? 'page' : undefined}
-            data-edit-item={`site:/nav/${i}`}
-            data-edit={`site:/nav/${i}/label`}
-            data-edit-kind="plain"
-            data-edit-attr={`href=site:/nav/${i}/href`}
-          >{n.label}</a>
-        );
-        return (
-          <>
-            <nav data-edit-list="site:/nav">{nav.map((n, i) => Nav(n, i, isCurrent(n.href)))}</nav>
-            <template data-edit-template="site:/nav">{Nav(newNav, '__i__')}</template>
-          </>
-        );
-      })()}
-    </header>
+  <body>
     <slot />
     <footer class="site-footer">
       © {new Date().getFullYear()} <span data-edit="site:/name" data-edit-kind="plain">{site.name}</span>

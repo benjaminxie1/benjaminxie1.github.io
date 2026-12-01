@@ -6,7 +6,6 @@
 // (Contents: read/write on this repo only), stored in this browser.
 // Formatting UI lives in the editor module; this page is the app shell.
 import Base from '../layouts/Base.astro';
-import PostBanner from '../components/PostBanner.astro';
 import '../styles/post.css';
 import '../scripts/write/ui/app.css';
 import '../scripts/write/site/site.css';
@@ -83,7 +82,6 @@ const today = new Date().toISOString().slice(0, 10);
   </main>
 
   <main class="post-main write" data-for="posts">
-    <PostBanner seed="new-post" manual />
     <article class="post">
       <div class="notices">
         <aside class="note onboard" aria-label="Getting started" hidden>

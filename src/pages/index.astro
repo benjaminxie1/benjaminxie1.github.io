@@ -1,23 +1,28 @@
 ---
 import Base from '../layouts/Base.astro';
-import HomeArt from '../components/HomeArt.astro';
-import { linkTarget } from '../data/site';
+import { site, linkTarget } from '../data/site';
+import { livePosts, urlOf } from '../data/posts';
 import { renderInline } from '../lib/inline';
 import { loadSiteFile } from '../lib/site-content';
-import { newItemFor, type SiteLink } from '../content/site/schema';
-import raw from '../content/site/home.json';
+import { jobYear } from '../lib/years';
+import { hrefOf, newItemFor, type SiteLink } from '../content/site/schema';
+import homeRaw from '../content/site/home.json';
+import expRaw from '../content/site/experience.json';
 
-const home = loadSiteFile('home', raw);
+const home = loadSiteFile('home', homeRaw);
+const exp = loadSiteFile('experience', expRaw);
+const posts = await livePosts();
 const newPara = newItemFor('home', '/paragraphs') as string;
 const newLink = newItemFor('home', '/links') as SiteLink;
+const year = (d: Date) => String(d.getUTCFullYear());
 ---
 
-<Base fit>
-  <main class="home">
-    <section class="intro">
-      <h1 data-edit="home:/heading" data-edit-kind="plain">{home.heading}</h1>
+<Base>
+  <main>
+    <section class="sec">
+      <h1><span data-edit="site:/short" data-edit-kind="plain">{site.short}</span></h1>
       {(() => {
-        // list items; each is also rendered from the schema's newItem into the editor's <template>
+        // paragraphs and links; each is also rendered from the schema's newItem into the editor's <template>
         const Para = (p: string, i: number | string) => (
           <p data-edit-item={`home:/paragraphs/${i}`} data-edit={`home:/paragraphs/${i}`} data-edit-kind="inline" set:html={renderInline(p)} />
         );
@@ -35,105 +40,70 @@ const newLink = newItemFor('home', '/links') as SiteLink;
           );
         };
         return (
-          <>
-            <div class="paras" data-edit-list="home:/paragraphs">{home.paragraphs.map((p, i) => Para(p, i))}</div>
+          <div class="block">
+            {/* the greeting ("Hi, I'm Ben.") runs into the first paragraph on the same line */}
+            <div class="lead">
+              <span class="greet" data-edit="home:/heading" data-edit-kind="plain">{home.heading}</span>{' '}
+              <div class="paras" data-edit-list="home:/paragraphs">{home.paragraphs.map((p, i) => Para(p, i))}</div>
+            </div>
             <template data-edit-template="home:/paragraphs">{Para(newPara, '__i__')}</template>
-            <p class="links" data-edit-list="home:/links">{home.links.map((l, i) => Link(l, i))}</p>
+            <p class="links">Find me on <span class="list" data-edit-list="home:/links">{home.links.map((l, i) => Link(l, i))}</span>.</p>
             <template data-edit-template="home:/links">{Link(newLink, '__i__')}</template>
-          </>
+          </div>
         );
       })()}
     </section>
-    <div class="art"><HomeArt /></div>
+
+    <section class="sec">
+      <h2>Work</h2>
+      <ul class="rows">
+        {exp.jobs.map((j) => (
+          <li><a href={hrefOf(j.href)} target={j.href.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer"><span class="name">{j.org}</span><span class="year">{jobYear(j.dates)}</span></a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sec">
+      <h2><a href="/experience/">Projects</a></h2>
+      <ul class="rows">
+        {exp.projects.map((w) => {
+          const href = hrefOf(w.links[0]?.href ?? w.href);
+          return (
+            <li><a href={href} target={href.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer"><span class="name">{w.project}</span><span class="year">{w.date}</span></a></li>
+          );
+        })}
+      </ul>
+    </section>
+
+    {posts.length > 0 && (
+      <section class="sec">
+        <h2><a href="/blog/">Writing</a></h2>
+        <ul class="rows">
+          {posts.map((p) => (
+            <li><a href={urlOf(p)}><span class="name">{p.data.title}</span><span class="year">{year(p.data.date)}</span></a></li>
+          ))}
+        </ul>
+      </section>
+    )}
   </main>
 </Base>
 
 <style>
-  .home {
-    position: relative;
-  }
-  @media (min-width: 961px) and (min-height: 560px) {
-    .home .intro { flex: 1; min-height: 0; }
-    .intro h1 { font-size: clamp(52px, 8.5vh, 72px); margin-bottom: clamp(14px, 2.6vh, 28px); }
-    .intro p { margin-bottom: clamp(8px, 1.6vh, 16px); }
-  }
-  /* Art fills the open space right of the text, out to the page edge, behind nothing. */
-  .art {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 600px;
-    right: calc(min(0px, (1040px - 100vw) / 2) + 48px);
-    max-width: 820px;
-    margin-left: auto;
-    pointer-events: none;
-  }
-  @media (max-width: 1100px) {
-    .art { left: 520px; }
-  }
-  @media (max-width: 960px) {
-    .art {
-      position: relative;
-      left: auto;
-      right: auto;
-      height: 70vw;
-      max-height: 520px;
-      margin: 8px -28px 0;
-    }
-    .intro { min-height: auto; padding-top: 24px; }
-  }
-  @media (max-width: 640px) {
-    /* phones: the bust sits right under the links, inside the page (no sideways scroll) */
-    .art { height: 100vw; max-height: 480px; margin: -88px -20px -24px; }
-  }
-  .intro {
-    position: relative;
-    z-index: 1;
-    max-width: 560px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    font-size: 17px;
-    line-height: 1.75;
-  }
-  .intro h1 {
-    font-size: 72px;
-    margin-bottom: 28px;
-  }
-  .intro p {
-    margin: 0 0 16px;
-    overflow-wrap: break-word;
-  }
-  /* the paragraph list wrapper doesn't take part in layout */
-  .paras {
-    display: contents;
-  }
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px;
-    margin-top: 24px !important;
-  }
-  .links a {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    color: var(--ink);
+  /* the paragraph list wrapper doesn't take part in layout; the first paragraph continues the greeting's line */
+  .paras { display: contents; }
+  .paras > :global(p:first-child) { display: inline; }
+  .paras > :global(p + p) { margin-top: 12px; }
+  /* "Find me on GitHub, LinkedIn, and Twitter." — the links are a list in the JSON; punctuation is drawn here */
+  .list { display: inline; }
+  .list :global(a + a)::before { content: ', '; color: var(--ink); display: inline-block; white-space: pre; }
+  .list :global(a:last-child:not(:first-child))::before { content: ', and '; }
+  .list :global(a:nth-child(2):last-child)::before { content: ' and '; }
+  .links :global(a) {
+    color: var(--muted);
     text-decoration: underline;
-    text-decoration-color: var(--muted);
-    text-underline-offset: 4px;
+    text-decoration-thickness: 0.5px;
+    text-decoration-color: color-mix(in srgb, var(--ink) 22%, transparent);
+    text-underline-offset: 3px;
   }
-  .links a:hover {
-    color: var(--link);
-    text-decoration-color: currentColor;
-  }
-  @media (max-width: 640px) {
-    .intro {
-      min-height: auto;
-      padding-top: 24px;
-      font-size: 16px;
-    }
-    .intro h1 {
-      font-size: 56px;
-    }
-  }
+  .links :global(a:hover) { color: var(--ink); text-decoration-color: var(--muted); }
 </style>

@@ -1,35 +1,31 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Crumb from '../../components/Crumb.astro';
 import PostList from '../../components/PostList.astro';
-import TagBar from '../../components/TagBar.astro';
-import { livePosts, tagsOf } from '../../data/posts';
+import { livePosts } from '../../data/posts';
 
 const posts = await livePosts(); // drafts and scheduled posts are never listed
-const tags = tagsOf(posts);
 ---
 
-<Base title="Blog" description="Writing by Ben Xie.">
-  <main class="narrow">
-    <h1>Blog</h1>
+<Base title="Writing" description="Writing by Ben Xie.">
+  <main>
+    <Crumb />
+    <h1>Writing</h1>
     {posts.length === 0 ? (
-      <p class="muted">Nothing here yet. Soon.</p>
+      <div class="block"><p class="muted">Nothing here yet. Soon.</p></div>
     ) : (
-      <>
-        <TagBar tags={tags} total={posts.length} />
-        <PostList posts={posts} />
-      </>
+      <div class="lists"><PostList posts={posts} /></div>
     )}
-    <p class="small muted rss"><a href="/rss.xml">RSS</a> · subscribe in any feed reader</p>
+    <p class="rss faint"><a href="/rss.xml">RSS</a></p>
   </main>
 </Base>
 
 <style>
-  .rss {
-    margin-top: 32px;
-  }
-  .rss a {
-    color: var(--muted);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
+  /* the first year heading sits right under the title */
+  .lists :global(.sec:first-child) { margin-top: 8px; }
+  .lists :global(.sec:first-child h2) { color: var(--faint); }
+  .lists :global(.sec h2) { color: var(--faint); }
+  .rss { margin-top: 40px; padding-left: var(--indent); }
+  .rss a { color: var(--faint); text-decoration: underline; text-decoration-thickness: 0.5px; text-underline-offset: 3px; }
+  .rss a:hover { color: var(--ink); }
 </style>
