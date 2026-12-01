@@ -13,6 +13,9 @@ interface Props {
   article?: { published: Date; modified?: Date; tags?: string[]; minutes?: number };
 }
 const { title, description = site.description, noindex = false, image, article } = Astro.props;
+// GoatCounter (privacy-friendly, no cookies). The editor page isn't counted.
+const GC = 'https://bxie.goatcounter.com';
+const counted = !Astro.url.pathname.startsWith('/write');
 const pageTitle = title ? `${title} · ${site.short}` : site.short;
 const absolute = (u: string) => {
   try { return new URL(u, Astro.site).href; } catch { return null; }
@@ -76,11 +79,32 @@ const jsonLd = article && {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title="Ben Xie · Blog" href="/rss.xml" />
+    {counted && <script data-goatcounter={`${GC}/count`} async src="https://gc.zgo.at/count.js" is:inline />}
   </head>
   <body>
     <slot />
     <footer class="site-footer">
-      © {new Date().getFullYear()} <span data-edit="site:/name" data-edit-kind="plain">{site.name}</span>
+      <p class="visitors" hidden>Last 30 days → <span class="n"></span> visitors</p>
+      <p class="copy">© {new Date().getFullYear()} <span data-edit="site:/name" data-edit-kind="plain">{site.name}</span></p>
     </footer>
+    <script is:inline define:vars={{ GC }}>
+      // "Last 30 days → N visitors": GoatCounter's public counter (needs "Allow adding visitor
+      // counts on your website" in its settings). Stays hidden until a number comes back.
+      (function () {
+        var el = document.querySelector('.site-footer .visitors');
+        if (!el || !('fetch' in window)) return;
+        var start = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+        fetch(GC + '/counter/TOTAL.json?start=' + start, { mode: 'cors' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d) return;
+            var n = parseInt(String(d.count_unique || d.count || '').replace(/\D/g, ''), 10);
+            if (!n) return;
+            el.querySelector('.n').textContent = n.toLocaleString('en-US');
+            el.hidden = false;
+          })
+          .catch(function () {});
+      })();
+    </script>
   </body>
 </html>
