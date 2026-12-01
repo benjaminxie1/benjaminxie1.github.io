@@ -3,10 +3,10 @@
 // own stable pattern; if a cover image is set, its tones drive the density.
 // A few cells slowly flicker so it feels alive.
 
-export function mountBanner(root: HTMLElement, opts: { seed: string; cover?: string }) {
-  const canvas = root.querySelector('canvas')!;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return { set() {} };
+export function mountBanner(root: HTMLElement | null, opts: { seed: string; cover?: string }) {
+  const canvas = root?.querySelector('canvas');
+  const ctx = canvas?.getContext('2d');
+  if (!canvas || !ctx) return { set() {} };
 
   let seed = 0;
   const setSeed = (s: string) => {
