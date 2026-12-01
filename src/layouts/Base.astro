@@ -89,7 +89,7 @@ const jsonLd = article && {
     </footer>
     <script is:inline define:vars={{ GC }}>
       // "Last 30 days → N visitors": GoatCounter's public counter (needs "Allow adding visitor
-      // counts on your website" in its settings). Stays hidden until a number comes back.
+      // counts on your website" in its settings). Hidden only if the request fails.
       (function () {
         var el = document.querySelector('.site-footer .visitors');
         if (!el || !('fetch' in window)) return;
@@ -98,8 +98,7 @@ const jsonLd = article && {
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             if (!d) return;
-            var n = parseInt(String(d.count_unique || d.count || '').replace(/\D/g, ''), 10);
-            if (!n) return;
+            var n = parseInt(String(d.count_unique || d.count || '0').replace(/\D/g, ''), 10) || 0;
             el.querySelector('.n').textContent = n.toLocaleString('en-US');
             el.hidden = false;
           })
